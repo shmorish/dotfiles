@@ -41,6 +41,15 @@ in
     run ${pkgs.coreutils}/bin/cp -L --no-preserve=mode ${tasks}/* "${vault}/plugins/obsidian-tasks-plugin/"
   '';
 
+  # Obsidian は Nix で入れて更新するので、アプリ自身には更新させない（設定 → 一般 → 自動更新 のオフと同じ）。
+  # obsidian.json は Obsidian が Vault の一覧を書き込むファイルなので、symlink にせず updateDisabled だけを足す
+  home.activation.obsidianNoUpdate = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    f="${config.home.homeDirectory}/Library/Application Support/obsidian/obsidian.json"
+    if [ -f "$f" ] && [ ! -v DRY_RUN ]; then
+      ${pkgs.jq}/bin/jq '.updateDisabled = true' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+    fi
+  '';
+
   # Discord に送ったメモやタスクを今日の Daily に足す bot（shmorish/obsidian-discord）。ログインしたら起動し、落ちたら起こし直す。
   # repo は ~/Private/obsidian-discord に clone して npm install し、.env にトークンを書いておく（ここでは管理しない）
   launchd.agents.obsidian-discord = {
