@@ -5,8 +5,8 @@ let
   # 自作のプラグインとテーマ。obsidian-toolkit の CI が変換して Release に置いたものを取ってくる（ここではビルドしない）。
   # 変えたらそちらで manifest.json の version を上げて push し（CI がタグと Release を作る）、ここの URL のタグと hash を上げる
   toolkit = pkgs.fetchzip {
-    url = "https://github.com/shmorish/obsidian-toolkit/releases/download/v0.7.1/obsidian-toolkit.tar.gz";
-    hash = "sha256-e1EEeqBmh/ENZ5OAWwa+TFfwgko7bhYHjqNSIRguzNw=";
+    url = "https://github.com/shmorish/obsidian-toolkit/releases/download/v0.7.2/obsidian-toolkit.tar.gz";
+    hash = "sha256-9PCYvePnrzE4/nzU3JSRCqlOBq7h4teQv8BYWbmy4dQ=";
     stripRoot = false;
   };
   # community プラグインの Tasks。自作するには重いので、リリースにあるビルド済みファイルをバージョン固定で取ってくる。
