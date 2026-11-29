@@ -31,13 +31,20 @@ in
   home.activation.herdr = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     h="${config.xdg.configHome}/herdr-app"
     run mkdir -p "$h/mods" "$h/layouts" "$h/themes"
+    # 起動中の Herdr が mod のディレクトリに jsconfig.json を書き足すので、その場で rm -rf すると競合して落ちる。
+    # 作業ディレクトリで組んでから rename で差し替え、古い方は Herdr が見ていない所で消す
+    t=$(mktemp -d "$h/.hm-tmp.XXXXXX")
     for src in ${herdrConfig} ${herdrOffice}; do
       for p in "$src"/mods/* "$src"/layouts/* "$src"/themes/*.json "$src"/settings.json "$src"/keys.json; do
         [ -e "$p" ] || continue
-        d="$h/''${p#"$src"/}"
-        run rm -rf "$d"
-        run ${pkgs.coreutils}/bin/cp -R --no-preserve=mode "$p" "$d"
+        r="''${p#"$src"/}"
+        d="$h/$r"
+        run mkdir -p "$t/new/$(dirname "$r")" "$t/old/$(dirname "$r")"
+        run ${pkgs.coreutils}/bin/cp -R --no-preserve=mode "$p" "$t/new/$r"
+        [ ! -e "$d" ] || run mv "$d" "$t/old/$r"
+        run mv "$t/new/$r" "$d"
       done
     done
+    rm -rf "$t"
   '';
 }
