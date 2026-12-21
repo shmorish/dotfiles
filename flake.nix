@@ -7,6 +7,9 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # nixpkgs の openspec は古い (2.2.0) ので公式 flake から入れる。
+    # pnpm の依存をハッシュで固定しているので nixpkgs は follows しない。上げるときはタグを変えて `nix flake update openspec`
+    openspec.url = "github:Fission-AI/OpenSpec/v2.4.1";
   };
 
   outputs =

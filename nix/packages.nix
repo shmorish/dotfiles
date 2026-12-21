@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 let
   # nixpkgs 未収録。Mermaid 描画と PDF 出力は Chrome を実行時に使う
   glowm = pkgs.buildGoModule rec {
@@ -25,6 +25,7 @@ in
     terminal-notifier # Herdr の通知（押すと Herdr が前に出る）
     # dev
     neovim helix gh lazygit hunk treemd tuicr nb herdr awscli2 aws-vault devcontainer cmake gnumake clang-tools
+    inputs.openspec.packages.${pkgs.stdenv.hostPlatform.system}.default
     # runtimes / toolchains (プロジェクト別の node は flake.nix の devShells)
     nodejs_latest pnpm yarn deno python3 uv lua perl ruby
     # mobile / JVM
