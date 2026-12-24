@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 let
   # nixpkgs 未収録。Mermaid 描画と PDF 出力は Chrome を実行時に使う
   glowm = pkgs.buildGoModule rec {
@@ -31,6 +31,14 @@ in
     # mobile / JVM
     ktlint ktfmt swiftformat scrcpy android-tools tuist
     # GUI / font。.app は ~/Applications/Home Manager Apps.noindex、font は ~/Library/Fonts/HomeManager に HM が配置
-    alacritty bruno vscode herdr-desktop obsidian claude-code github-copilot-cli nerd-fonts.hack
+    alacritty bruno vscode herdr-desktop obsidian github-copilot-cli nerd-fonts.hack
   ];
+
+  # Claude Code は nixpkgs だと新しいモデルに追いつかないので、公式インストーラで ~/.local/bin に入れて自分で更新させる。
+  # 入っていないときだけ入れる
+  home.activation.claudeCode = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -x "${config.home.homeDirectory}/.local/bin/claude" ]; then
+      run /bin/bash -c "/usr/bin/curl -fsSL https://claude.ai/install.sh | /bin/bash"
+    fi
+  '';
 }

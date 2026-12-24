@@ -13,7 +13,7 @@
 # 親シェルで読み込み済み扱い (__ETC_PROFILE_NIX_SOURCED) の子シェルでも PATH を保証する。
 # path は typeset -U で重複が自動除去されるので何度通っても増えない。
 typeset -U path
-path=("$HOME/.nix-profile/bin" /nix/var/nix/profiles/default/bin $path)
+path=("$HOME/.nix-profile/bin" /nix/var/nix/profiles/default/bin "$HOME/.local/bin" $path) # ~/.local/bin は Claude Code の公式インストーラの置き場所
 [ -e "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" ] && . "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
 
 # bun completions
