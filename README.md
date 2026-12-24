@@ -68,7 +68,7 @@ nix/             # Home Manager モジュール
   git.nix        #   git の設定 (~/.config/git/config, ignore を生成)
   dotfiles.nix   #   home/ と config/ と claude/ と vscode/ を ~/、~/.config/、~/.claude/、VS Code のユーザー設定へリンク
   herdr.nix      #   Herdr.app の設定と mod (shmorish/herdr-config、shmorish/herdr-office) を取ってきて配置
-  obsidian.nix   #   Obsidian の Vault 設定 (obsidian/) のリンク、自作プラグイン・テーマ (obsidian-toolkit) と Tasks プラグインの配置、
+  obsidian.nix   #   Obsidian の Vault 設定 (obsidian/) のリンク、自作プラグイン・テーマ (obsidian-toolkit) と Tasks・Auto Link Title プラグインの配置、
                  #   アプリの自動更新の停止、Discord から Daily に書く bot (shmorish/obsidian-discord) の launchd での常駐
 home/            # ~/ 直下に置くファイル (.zshrc, .vimrc)
 config/          # ~/.config/ 配下 (zsh, nvim, alacritty, herdr, ...)。git は git.nix で生成

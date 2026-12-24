@@ -9,17 +9,25 @@ let
     hash = "sha256-LRK3fuuLi1MUFla31pw2fCw+nG6s0GivT5oTtxkSHjQ=";
     stripRoot = false;
   };
-  # community プラグインの Tasks。自作するには重いので、リリースにあるビルド済みファイルをバージョン固定で取ってくる。
-  # 有効にするため obsidian/community-plugins.json にも id を書いている。
+  # community プラグインは、リリースにあるビルド済みファイルをバージョン固定で取ってくる。
+  # 有効にするため obsidian/community-plugins.json にも id を書いている
+  release = name: url: files: pkgs.linkFarm name (lib.mapAttrsToList (f: hash: {
+    name = f;
+    path = pkgs.fetchurl { url = "${url}/${f}"; inherit hash; };
+  }) files);
+  # Tasks。自作するには重いので community 版を使う。
   # 今は日本語訳を足した fork（8.6.0 + 日本語訳）を使っている。本家に日本語訳が入った版が出たら、本家の repo とその版に戻す
-  tasks = pkgs.linkFarm "obsidian-tasks-plugin" (lib.mapAttrsToList (name: hash: {
-    inherit name;
-    path = pkgs.fetchurl { url = "https://github.com/shmorish/obsidian-tasks/releases/download/8.6.0-ja.1/${name}"; inherit hash; };
-  }) {
+  tasks = release "obsidian-tasks-plugin" "https://github.com/shmorish/obsidian-tasks/releases/download/8.6.0-ja.1" {
     "main.js" = "sha256-IbOdoSQkEhm1ivbTbDyJCcUkVqGsKdk1EDhi1XvWBNk=";
     "manifest.json" = "sha256-LvyI356XMkc2DUhrQgeRwmbIgkUWkZMDuUjQGS4VkSc=";
     "styles.css" = "sha256-1w2OvUH8I7/V1Zhzsak+2VVLFUVGo+Y3vU4ELmLRzyM=";
-  });
+  };
+  # URL を貼るとページのタイトルでリンクにする
+  autoLinkTitle = release "obsidian-auto-link-title" "https://github.com/zolrath/obsidian-auto-link-title/releases/download/1.5.5" {
+    "main.js" = "sha256-6ydJi/0F3Fw4R90HL1Ve1MAq7OJEUQQsLtsl/JYfOL4=";
+    "manifest.json" = "sha256-IZFsjI+hmW04/HnmBkth9BxrNNXU6t2vNvGEMrP0mhE=";
+    "styles.css" = "sha256-BA2Zx4es+Q26Q3TCG2dBfd5DrMWe1KubzuUQv7xFCLI=";
+  };
 in
 {
   # Vault の設定は repo 実体へ symlink。Obsidian は symlink 越しに書くので、画面で変えた設定はそのまま repo に入る
@@ -37,8 +45,12 @@ in
     run ${pkgs.coreutils}/bin/cp --no-preserve=mode ${toolkit}/plugin/* "${vault}/plugins/toolkit/"
     run rm -rf "${vault}/themes/Mono"
     run ${pkgs.coreutils}/bin/cp -R --no-preserve=mode ${toolkit}/themes/Mono "${vault}/themes/"
-    run mkdir -p "${vault}/plugins/obsidian-tasks-plugin"
-    run ${pkgs.coreutils}/bin/cp -L --no-preserve=mode ${tasks}/* "${vault}/plugins/obsidian-tasks-plugin/"
+    # store のパス /nix/store/<hash>-<プラグイン id> の id をフォルダ名にする
+    for p in ${tasks} ${autoLinkTitle}; do
+      d="${vault}/plugins/''${p#*-}"
+      run mkdir -p "$d"
+      run ${pkgs.coreutils}/bin/cp -L --no-preserve=mode "$p"/* "$d/"
+    done
   '';
 
   # Obsidian は Nix で入れて更新するので、アプリ自身には更新させない（設定 → 一般 → 自動更新 のオフと同じ）。
